@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Sphere</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0d0d12;
+    }
+    .gradient-text {
+      background-image: linear-gradient(to right, #b45ef4, #e83693, #f5a72d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .search-card {
+      background-color: #1a1a2e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .result-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+      background-color: #1a1a2e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .result-card:hover {
+      transform: translateY(-5px);
+      border-color: #b45ef4;
+    }
+    .result-url {
+      color: #9ca3af;
+    }
+    /* Styles for the platform toggles */
+    .platform-toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        user-select: none;
+    }
+    .platform-toggle input[type="checkbox"] {
+        appearance: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 2px solid #52525b;
+        border-radius: 0.25rem;
+        background-color: #27272a;
+        transition: background-color 0.2s, border-color 0.2s;
+    }
+    .platform-toggle input[type="checkbox"]:checked {
+        background-color: #8b5cf6;
+        border-color: #8b5cf6;
+    }
+    .platform-toggle input[type="checkbox"]:checked::after {
+        content: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="white"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>');
+        display: block;
+        width: 100%;
+        height: 100%;
+        transform: scale(0.7);
+    }
+  </style>
+</head>
+<body class="p-8">
+  <div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <header class="text-center mb-12">
+      <h1 class="text-5xl font-bold gradient-text">Social Sphere</h1>
+      <p class="text-gray-400 mt-2">Discover and analyze social media content with AI.</p>
+    </header>
+
+    <!-- Search Section -->
+    <div class="search-card p-8 rounded-xl shadow-lg mb-10">
+      <div class="flex flex-col md:flex-row gap-4 mb-6">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="e.g., 'vintage shop pune' or '#webdesign'"
+          class="flex-grow p-4 rounded-lg border border-gray-700 bg-gray-900 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+        >
+        <button
+          id="searchButton"
+          class="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-4 px-8 rounded-full shadow-lg hover:from-purple-700 hover:to-pink-700 transition-all duration-300"
+        >
+          Search
+        </button>
+      </div>
+
+      <!-- Platform Selection -->
+      <div class="flex flex-wrap gap-4 items-center">
+        <span class="text-gray-400 text-sm font-semibold">Search on:</span>
+        <label class="platform-toggle">
+            <input type="checkbox" id="insta-toggle" checked />
+            <span class="text-gray-300">Instagram</span>
+        </label>
+        <label class="platform-toggle">
+            <input type="checkbox" id="x-toggle" checked />
+            <span class="text-gray-300">X (Twitter)</span>
+        </label>
+        <label class="platform-toggle">
+            <input type="checkbox" id="youtube-toggle" checked />
+            <span class="text-gray-300">YouTube</span>
+        </label>
+        <label class="platform-toggle">
+            <input type="checkbox" id="pinterest-toggle" />
+            <span class="text-gray-300">Pinterest</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="hidden">
+      <h2 class="text-2xl font-bold text-gray-200 mb-6">Search Results</h2>
+      <div id="resultsContainer" class="grid gap-8">
+        <!-- Results will be injected here -->
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div id="loading" class="hidden text-center mt-20">
+      <div class="animate-spin rounded-full h-16 w-16 border-4 border-t-purple-500 border-r-pink-500 border-b-yellow-500 mx-auto"></div>
+      <p class="text-gray-400 mt-6">Searching the Social Sphere...</p>
+    </div>
+
+    <!-- No Results State -->
+    <div id="noResults" class="hidden text-center mt-20">
+      <p class="text-gray-400">No results found. Try a different query or make sure your backend is running.</p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('searchInput');
+      const searchButton = document.getElementById('searchButton');
+      const resultsSection = document.getElementById('resultsSection');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const loadingIndicator = document.getElementById('loading');
+      const noResultsMessage = document.getElementById('noResults');
+
+      const instaToggle = document.getElementById('insta-toggle');
+      const xToggle = document.getElementById('x-toggle');
+      const youtubeToggle = document.getElementById('youtube-toggle');
+      const pinterestToggle = document.getElementById('pinterest-toggle');
+
+      searchButton.addEventListener('click', () => {
+        const query = searchInput.value.trim();
+        if (query) {
+          performSearch(query);
+        }
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          searchButton.click();
+        }
+      });
+
+      async function performSearch(query) {
+        resultsSection.classList.add('hidden');
+        noResultsMessage.classList.add('hidden');
+        loadingIndicator.classList.remove('hidden');
+        resultsContainer.innerHTML = '';
+
+        const domains = [];
+        if (instaToggle.checked) domains.push('https://www.instagram.com');
+        if (xToggle.checked) domains.push('https://twitter.com');
+        if (youtubeToggle.checked) domains.push('https://www.youtube.com');
+        if (pinterestToggle.checked) domains.push('https://www.pinterest.com');
+
+        try {
+          const response = await fetch('http://localhost:5000/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: query, domains: domains }),
+          });
+
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+
+          const results = await response.json();
+          loadingIndicator.classList.add('hidden');
+
+          if (results.length > 0) {
+            results.forEach(result => {
+              const card = createResultCard(result);
+              resultsContainer.appendChild(card);
+            });
+            resultsSection.classList.remove('hidden');
+          } else {
+            noResultsMessage.classList.remove('hidden');
+          }
+        } catch (error) {
+          loadingIndicator.classList.add('hidden');
+          resultsSection.classList.add('hidden');
+          noResultsMessage.classList.remove('hidden');
+          console.error('Failed to fetch:', error);
+          resultsContainer.innerHTML = `<p class="text-red-500 mt-4">An error occurred. Make sure your Python backend is running. Error: ${error.message}</p>`;
+        }
+      }
+
+      function createResultCard(data) {
+        const card = document.createElement('div');
+        card.className = 'result-card p-6 rounded-xl shadow-lg';
+        card.innerHTML = `
+          <h3 class="text-xl font-bold text-white mb-2">
+            <a href="${data.url}" target="_blank" class="hover:underline">${data.title}</a>
+          </h3>
+          <a href="${data.url}" target="_blank" class="text-sm result-url hover:underline block mb-3">${data.url}</a>
+          <p class="text-base text-gray-300">${data.snippet || 'No snippet available.'}</p>
+        `;
+        return card;
+      }
+    });
+  </script>
+</body>
+</html>
