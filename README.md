@@ -2,7 +2,8 @@
 
 Social Sphere is a web application that allows users to search and analyze content across multiple social media platforms using the Exa API. The application provides a clean, modern interface for discovering social media content based on keywords or hashtags.
 
-![Social Sphere Screenshot](screenshot.png)
+![Social Sphere Screenshot](<img width="2077" height="1255" alt="image" src="https://github.com/user-attachments/assets/60f3700b-7a33-4095-98ff-7c651824bad1" />
+)
 
 ## Features
 
@@ -100,4 +101,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Acknowledgments
 
 - [Exa API](https://exa.ai) for providing the search capabilities
+
 - [Tailwind CSS](https://tailwindcss.com) for the UI framework
